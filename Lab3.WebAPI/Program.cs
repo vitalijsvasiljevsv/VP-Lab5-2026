@@ -1,3 +1,4 @@
+using Lab2.DataAccess;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
@@ -13,6 +14,7 @@ namespace Lab3.WebAPI
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddDbContext<CarDbContext>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi(options =>
             {

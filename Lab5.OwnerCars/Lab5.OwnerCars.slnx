@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Lab5.OwnerCarsData/Lab5.OwnerCarsData.csproj" />
+  <Project Path="Lab5.OwnerCarsMAUI/Lab5.OwnerCarsMAUI.csproj" />
+</Solution>

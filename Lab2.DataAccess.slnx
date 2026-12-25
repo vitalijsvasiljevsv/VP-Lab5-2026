@@ -2,4 +2,6 @@
   <Project Path="Lab2.Console2/Lab2.Console2.csproj" Id="472273d3-3cea-4cc5-8dda-24aaf16f9027" />
   <Project Path="Lab2.DataAccess/Lab2.DataAccess.csproj" />
   <Project Path="Lab3.WebAPI/Lab3.WebAPI.csproj" Id="d9be1b54-e274-451b-bb25-bbf0fd999170" />
+  <Project Path="Lab4.WebAPI/Lab4.WebAPI.csproj" />
+  <Project Path="Lab4.WpfOwners/Lab4.WpfOwners.csproj" />
 </Solution>

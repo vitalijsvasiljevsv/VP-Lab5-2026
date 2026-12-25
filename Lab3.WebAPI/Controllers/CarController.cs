@@ -1,65 +1,113 @@
-﻿using Lab2.DataAccess;
-using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
+using Lab2.DataAccess;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
-namespace Lab3.WebAPI.Controllers
+namespace Lab3.WebAPI.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class CarController(CarDbContext db) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class CarController : ControllerBase
+    [HttpGet]
+    public Task<Car[]> GetCars(CancellationToken cancellationToken) =>
+        db.Cars.AsNoTracking().OrderBy(car => car.Id).ToArrayAsync(cancellationToken);
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Car>> GetCar(int id, CancellationToken cancellationToken)
     {
-         private CarDbContext _db;
+        var car = await db.Cars.FindAsync([id], cancellationToken);
+        return car is null ? NotFound() : Ok(car);
+    }
 
-        public CarController()
+    [HttpPost]
+    [ProducesResponseType<Car>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Car>> Post(CarRequest request, CancellationToken cancellationToken)
+    {
+        var car = new Car
         {
-            _db = new CarDbContext();
+            Brand = request.Brand,
+            Model = request.Model,
+            Year = request.Year,
+            OwnerId = request.OwnerId
+        };
+        db.Cars.Add(car);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 })
+        {
+            return InvalidOwner();
         }
 
-        [HttpGet]
-        public Car[] GetCars()
+        return CreatedAtAction(nameof(GetCar), new { id = car.Id }, car);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCar(int id, CarRequest request, CancellationToken cancellationToken)
+    {
+        var car = await db.Cars.FindAsync([id], cancellationToken);
+        if (car is null)
         {
-            return _db.Cars.ToArray();
+            return NotFound();
         }
 
-        [HttpGet("{id}")]
-        public Car? GetCar(int id)
+        car.Brand = request.Brand;
+        car.Model = request.Model;
+        car.Year = request.Year;
+        car.OwnerId = request.OwnerId;
+        db.Cars.Update(car);
+
+        try
         {
-            return _db.Cars.FirstOrDefault(s => s.Id == id);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 })
+        {
+            return InvalidOwner();
         }
 
-        [HttpPost]
-        public void Post([FromBody] Car car)
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteCar(int id, CancellationToken cancellationToken)
+    {
+        var deleted = await db.Cars.Where(car => car.Id == id).ExecuteDeleteAsync(cancellationToken);
+        return deleted == 0 ? NotFound() : NoContent();
+    }
+
+    private BadRequestObjectResult InvalidOwner() =>
+        BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]>
         {
-            _db.Cars.Add(car);
-            _db.SaveChanges();
-        }
+            ["ownerId"] = ["The owner does not exist."]
+        }) { Status = StatusCodes.Status400BadRequest });
 
-        [HttpDelete("{id}")]
-        public void DeleteCar(int id)
-        {
-            var car = _db.Cars.FirstOrDefault(s => s.Id == id);
-            if (car != null)
-            {
-                _db.Cars.Remove(car);
-                _db.SaveChanges();
-            }
-        }
+    public sealed class CarRequest
+    {
+        [Required, StringLength(100)]
+        public required string Brand { get; init; }
 
-        [HttpPut("{id}")]
-        public void UpdateCar(int id, [FromBody] Car car)
-        {
-            var existing = _db.Cars.FirstOrDefault(s => s.Id == id);
-            if (existing != null)
-            {
-                existing.Brand = car.Brand;
-                existing.Model = car.Model;
-                existing.Year = car.Year;
-                _db.SaveChanges();
-            }
-        }
+        [Required, StringLength(100)]
+        public required string Model { get; init; }
 
+        [Range(1900, 2030)]
+        public int Year { get; init; }
 
-
-
+        [Range(1, int.MaxValue)]
+        public int OwnerId { get; init; }
     }
 }

@@ -1,0 +1,33 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:Lab5.OwnerCarsMAUI.ViewModels"
+             xmlns:models="clr-namespace:Lab5.OwnerCarsData.Models;assembly=Lab5.OwnerCarsData"
+             x:Class="Lab5.OwnerCarsMAUI.CarsPage"
+             x:DataType="viewModels:CarsPageViewModel"
+             Title="Automašīnas">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20,10" RowSpacing="10">
+        <VerticalStackLayout Grid.Row="0" HorizontalOptions="Center">
+            <Label Text="{Binding Owner.Number}" HorizontalOptions="Center" FontAttributes="Bold" />
+            <Label Text="{Binding Owner.Name}" HorizontalOptions="Center" />
+            <Label Text="{Binding Owner.Surname}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+        <VerticalStackLayout Grid.Row="1">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" />
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Cars}">
+            <CollectionView.EmptyView>
+                <Label Text="Automašīnu nav." HorizontalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Car">
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10" Padding="10">
+                        <Label Grid.Column="0" Text="{Binding Brand}" />
+                        <Label Grid.Column="1" Text="{Binding Model}" />
+                        <Label Grid.Column="2" Text="{Binding Year}" FontAttributes="Bold" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

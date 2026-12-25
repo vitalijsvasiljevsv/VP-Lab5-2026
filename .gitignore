@@ -264,6 +264,7 @@ ServiceFabricBackup/
 # SQL Server files
 *.mdf
 *.ldf
+!/Lab2.DataAccess/SampleData/CarDb.mdf
 *.ndf
 
 # Business Intelligence projects

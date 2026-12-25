@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Runtime.ConstrainedExecution;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using Microsoft.Data.SqlClient;
 
 namespace Lab2.DataAccess
 {
@@ -11,10 +10,72 @@ namespace Lab2.DataAccess
 
         public CarDbContext()
         {
+        }
 
+        public CarDbContext(DbContextOptions<CarDbContext> options) : base(options)
+        {
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-            => optionsBuilder.UseSqlServer("Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=C:\\Users\\wot12\\source\\repos\\vitalijsvasiljevsv\\VP-Lab2-2026\\Lab2.DataAccess\\CarDb.mdf;Integrated Security=True");
+        {
+            if (optionsBuilder.IsConfigured)
+            {
+                return;
+            }
+
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__CarDb");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                connectionString = new SqlConnectionStringBuilder
+                {
+                    DataSource = @"(LocalDB)\MSSQLLocalDB",
+                    AttachDBFilename = GetDatabasePath(),
+                    IntegratedSecurity = true
+                }.ConnectionString;
+            }
+
+            optionsBuilder.UseSqlServer(connectionString);
+        }
+
+        private static string GetDatabasePath()
+        {
+            for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            {
+                var projectDirectory = Path.Combine(directory.FullName, "Lab2.DataAccess");
+                if (File.Exists(Path.Combine(projectDirectory, "Lab2.DataAccess.csproj")))
+                {
+                    return PrepareDatabase(projectDirectory);
+                }
+            }
+
+            return PrepareDatabase(AppContext.BaseDirectory);
+        }
+
+        private static string PrepareDatabase(string directory)
+        {
+            var databasePath = Path.Combine(directory, "CarDb.mdf");
+            if (File.Exists(databasePath))
+            {
+                return databasePath;
+            }
+
+            var samplePath = Path.Combine(AppContext.BaseDirectory, "SampleData", "CarDb.mdf");
+            var temporaryPath = Path.Combine(directory, $"CarDb.{Guid.NewGuid():N}.mdf");
+            try
+            {
+                File.Copy(samplePath, temporaryPath);
+                File.Move(temporaryPath, databasePath);
+            }
+            catch (IOException) when (File.Exists(databasePath))
+            {
+                
+            }
+            finally
+            {
+                File.Delete(temporaryPath);
+            }
+
+            return databasePath;
+        }
     }
 }

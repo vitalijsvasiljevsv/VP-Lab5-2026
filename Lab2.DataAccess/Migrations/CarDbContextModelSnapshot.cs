@@ -39,15 +39,16 @@ namespace Lab2.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("OwnersId")
-                        .HasColumnType("int");
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int")
+                        .HasColumnName("OwnersId");
 
                     b.Property<int>("Year")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnersId");
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Cars");
                 });
@@ -84,7 +85,7 @@ namespace Lab2.DataAccess.Migrations
                 {
                     b.HasOne("Lab2.DataAccess.Owner", "Owners")
                         .WithMany("Cars")
-                        .HasForeignKey("OwnersId")
+                        .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

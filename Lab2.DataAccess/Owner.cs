@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Lab2.DataAccess
 {
@@ -12,16 +13,17 @@ namespace Lab2.DataAccess
 
         [Required]
         [StringLength(50)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
 
         [Required]
         [StringLength(50)]
-        public string Surname { get; set; }
+        public string Surname { get; set; } = null!;
 
         [Required]
         [StringLength(20)]
-        public string Number { get; set; }
+        public string Number { get; set; } = null!;
 
+        [JsonIgnore]
         public List<Car> Cars { get; } = new();
     }
 }
